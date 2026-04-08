@@ -1,0 +1,2898 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>PG Commodities — Processed to Specification. Delivered to Standard.</title>
+  <meta name="description"
+    content="Four generations of agricultural processing. Sesame, grains and produce — origin Pakistan, delivered to eleven markets." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,200..900,0..100&family=Schibsted+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@300;500&display=swap"
+    rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #091a16;
+      --bg-2: #0c241e;
+      --ink: #f5ede0;
+      --ink-dim: #9ea49a;
+      --gold: #d4a574;
+      --gold-bright: #e8b88a;
+      --terracotta: #c97d4a;
+      --line: rgba(245, 237, 224, .10);
+      --serif: "Fraunces", "Times New Roman", serif;
+      --sans: "Schibsted Grotesk", system-ui, sans-serif;
+      --mono: "JetBrains Mono", ui-monospace, monospace;
+      --pad-x: clamp(20px, 3vw, 44px);
+      --rail-gap: clamp(16px, 1.5vw, 24px);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0
+    }
+
+    html,
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--sans);
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility
+    }
+
+    html {
+      scroll-behavior: auto
+    }
+
+    body {
+      overflow-x: hidden;
+      cursor: none
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none
+    }
+
+    button {
+      background: none;
+      border: none;
+      color: inherit;
+      cursor: none;
+      font: inherit
+    }
+
+    /* grain overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      opacity: .06;
+      mix-blend-mode: overlay;
+    }
+
+    /* loader */
+    #loader {
+      position: fixed;
+      inset: 0;
+      background: var(--bg);
+      z-index: 10000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 32px;
+      transition: opacity 1s ease .3s, visibility 1s ease .3s
+    }
+
+    #loader.gone {
+      opacity: 0;
+      visibility: hidden
+    }
+
+    #loader svg {
+      width: 70px;
+      height: 70px
+    }
+
+    #loader .ring {
+      stroke: var(--gold);
+      stroke-width: 1;
+      fill: none;
+      stroke-dasharray: 220;
+      stroke-dashoffset: 220;
+      animation: draw 2.4s ease-in-out infinite
+    }
+
+    #loader .dot {
+      fill: var(--gold);
+      animation: blink 2.4s ease-in-out infinite
+    }
+
+    #loader .lbl {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .18em;
+      color: var(--ink-dim);
+      text-transform: uppercase;
+      display: flex;
+      gap: 18px;
+      align-items: center;
+      animation: lblShift 2.4s ease-in-out infinite
+    }
+
+    #loader .lbl span:nth-child(2) {
+      color: var(--gold)
+    }
+
+    @keyframes draw {
+      0% {
+        stroke-dashoffset: 220
+      }
+
+      50% {
+        stroke-dashoffset: 0
+      }
+
+      100% {
+        stroke-dashoffset: -220
+      }
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: .3
+      }
+
+      50% {
+        opacity: 1
+      }
+    }
+
+    @keyframes lblShift {
+
+      0%,
+      100% {
+        letter-spacing: .16em
+      }
+
+      50% {
+        letter-spacing: .2em
+      }
+    }
+
+    /* custom cursor */
+    .cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 9998;
+      width: 32px;
+      height: 32px;
+      border: 1px solid var(--gold);
+      border-radius: 50%;
+      transform: translate(-50%, -50%);
+      transition: width .25s, height .25s, border-color .25s, background .25s;
+      mix-blend-mode: difference
+    }
+
+    .cursor.dot {
+      width: 5px;
+      height: 5px;
+      background: var(--gold);
+      border: none;
+      mix-blend-mode: normal
+    }
+
+    .cursor.hover {
+      width: 62px;
+      height: 62px;
+      background: rgba(212, 165, 116, .18);
+      border-color: var(--gold-bright)
+    }
+
+    /* fixed full-bleed webgl */
+    .webgl {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%
+    }
+
+    /* vignette */
+    .vignette {
+      position: fixed;
+      inset: 0;
+      z-index: 2;
+      pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 30%, rgba(9, 26, 22, .6) 100%)
+    }
+
+    /* header */
+    header.top {
+      position: fixed;
+      backdrop-filter: blur(12px);
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 50;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: clamp(16px, 2.2vw, 28px) var(--pad-x);
+      mix-blend-mode: difference;
+      color: var(--ink)
+    }
+
+    header.top .mark {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-style: italic;
+      font-size: 22px;
+      letter-spacing: -.01em
+    }
+
+    header.top .mark sup {
+      font-family: var(--mono);
+      font-size: 10px;
+      font-style: normal;
+      letter-spacing: .1em;
+      vertical-align: super;
+      margin-left: 6px;
+      opacity: .6
+    }
+
+    header.top .lang {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      display: flex;
+      gap: 18px;
+      align-items: center
+    }
+
+    header.top .lang span {
+      opacity: .4
+    }
+
+    header.top .lang b {
+      color: var(--gold);
+      font-weight: 500
+    }
+
+    /* left rail nav (the section dots) */
+    .rail-l {
+      position: fixed;
+      left: var(--pad-x);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: var(--rail-gap)
+    }
+
+    .rail-l a {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      transition: color .4s
+    }
+
+    .rail-l a .d {
+      width: 7px;
+      height: 7px;
+      border: 1px solid currentColor;
+      border-radius: 50%;
+      transition: background .4s, transform .4s, border-color .4s
+    }
+
+    .rail-l a .lbl {
+      opacity: 0;
+      transform: translateX(-10px);
+      transition: opacity .5s, transform .5s, color .5s
+    }
+
+    .rail-l a.active {
+      color: var(--gold)
+    }
+
+    .rail-l a.active .d {
+      background: var(--gold);
+      border-color: var(--gold);
+      transform: scale(1.4)
+    }
+
+    .rail-l a.active .lbl {
+      opacity: 1;
+      transform: none
+    }
+
+    /* 🔥 HOVER EFFECT */
+    .rail-l a:hover {
+      color: var(--gold);
+    }
+
+    .rail-l a:hover .d {
+      border-color: var(--gold);
+      transform: scale(1.2);
+    }
+
+    .rail-l a:hover .lbl {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    /* right rail meta */
+    .rail-r {
+      position: fixed;
+      right: var(--pad-x);
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 30;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      writing-mode: vertical-rl;
+      transform: translateY(-50%) rotate(180deg);
+      text-align: center
+    }
+
+    .rail-r .now {
+      color: var(--gold);
+      display: inline-block;
+      transition: opacity .22s ease, transform .22s ease
+    }
+
+    .rail-r .now.swap {
+      opacity: 0;
+      transform: translateY(-8px)
+    }
+
+    /* bottom progress + hint */
+    .scroll-hint {
+      position: fixed;
+      bottom: 34px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 30;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      transition: opacity .6s
+    }
+
+    .scroll-hint.hidden {
+      opacity: 0;
+      pointer-events: none
+    }
+
+    .scroll-hint .arr {
+      width: 1px;
+      height: 36px;
+      background: linear-gradient(180deg, var(--gold), transparent);
+      position: relative
+    }
+
+    .scroll-hint .arr::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      width: 7px;
+      height: 7px;
+      border-left: 1px solid var(--gold);
+      border-bottom: 1px solid var(--gold);
+      transform: translate(-50%, 30px) rotate(-45deg);
+      animation: bounce 2.2s ease-in-out infinite
+    }
+
+    @keyframes bounce {
+
+      0%,
+      100% {
+        transform: translate(-50%, 20px) rotate(-45deg);
+        opacity: 1
+      }
+
+      50% {
+        transform: translate(-50%, 30px) rotate(-45deg);
+        opacity: 1
+      }
+    }
+
+    .progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 1px;
+      background: var(--gold);
+      z-index: 51;
+      transition: width .15s linear
+    }
+
+    /* scroll height container — gives the page enough room for the camera ride */
+    .scroller {
+      position: relative;
+      height: 600vh;
+      z-index: 5;
+      pointer-events: none
+    }
+
+    /* fixed stage that holds the section overlays — they cross-fade based on scroll progress */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      pointer-events: none
+    }
+
+    .stop {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 0 clamp(32px, 10vw, 12vw);
+      opacity: 0;
+      transform: translateY(40px);
+      transition: opacity 1s cubic-bezier(.16, .84, .25, 1), transform 1s cubic-bezier(.16, .84, .25, 1);
+      pointer-events: none
+    }
+
+    .stop.active {
+      opacity: 1;
+      transform: none;
+      pointer-events: auto
+    }
+
+    .stop .num {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 24px
+    }
+
+    .stop h1 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-style: italic;
+      font-size: clamp(48px, 8vw, 128px);
+      line-height: .92;
+      letter-spacing: -.035em;
+      font-variation-settings: "opsz" 144, "SOFT" 60
+    }
+
+    .stop h1 .l {
+      display: block
+    }
+
+    .stop h1 .b {
+      display: block;
+      color: var(--gold);
+      font-weight: 200
+    }
+
+    .stop h2 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: clamp(36px, 5vw, 72px);
+      line-height: 1;
+      letter-spacing: -.02em;
+      margin-bottom: 32px
+    }
+
+    .stop h2 em {
+      font-style: italic;
+      color: var(--gold)
+    }
+
+    .stop p {
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-dim);
+      max-width: 38ch;
+      margin-bottom: 14px
+    }
+
+    .stop .copy {
+      max-width: 480px
+    }
+
+    /* hero stop overrides — center text */
+    #stop-0 {
+      grid-template-columns: 1fr;
+      text-align: left;
+      padding-left: 14vw;
+      padding-right: 14vw;
+      align-items: flex-end;
+      padding-bottom: 18vh
+    }
+
+    #stop-0 .copy {
+      max-width: none
+    }
+
+    #stop-0 .meta {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-bottom: 36px;
+      display: flex;
+      align-items: center;
+      gap: 24px
+    }
+
+    #stop-0 .meta .ln {
+      width: 60px;
+      height: 1px;
+      background: var(--gold);
+      opacity: .6
+    }
+
+    #stop-0 .lede {
+      margin-top: 48px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: var(--ink-dim);
+      max-width: 48ch
+    }
+
+    /* values stop — 4 cards on the right */
+    #stop-1 {
+      grid-template-columns: 1fr 1fr
+    }
+
+    #stop-1 .left .num {
+      margin-bottom: 36px
+    }
+
+    #stop-1 .left h2 {
+      max-width: 10ch
+    }
+
+    #stop-1 .right {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1px;
+      background: var(--line);
+      max-width: 520px;
+      justify-self: end
+    }
+
+    #stop-1 .right .v {
+      padding: 28px 24px;
+      background: var(--bg);
+      min-height: 160px;
+      transition: transform .35s ease, background .35s ease
+    }
+
+    #stop-1 .right .v:hover {
+      transform: translateY(-6px);
+      background: linear-gradient(180deg, rgba(232, 184, 138, .06), var(--bg))
+    }
+
+    #stop-1 .right .v .n {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      color: var(--gold)
+    }
+
+    #stop-1 .right .v h3 {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: 22px;
+      margin-top: 24px;
+      margin-bottom: 10px;
+      line-height: 1.1
+    }
+
+    #stop-1 .right .v h3 em {
+      color: var(--gold);
+      font-style: italic
+    }
+
+    #stop-1 .right .v p {
+      font-size: 11px;
+      line-height: 1.55;
+      color: var(--ink-dim);
+      margin: 0;
+      max-width: none
+    }
+
+    /* heritage stop — timeline */
+    #stop-2 .right {
+      justify-self: end;
+      max-width: 480px
+    }
+
+    #stop-2 .stat {
+      font-family: var(--serif);
+      font-weight: 200;
+      font-style: italic;
+      font-size: clamp(180px, 20vw, 300px);
+      line-height: .85;
+      color: var(--gold);
+      letter-spacing: -.04em;
+      margin-bottom: 18px
+    }
+
+    #stop-2 .stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-dim)
+    }
+
+    #stop-2 .timeline {
+      margin-top: 36px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px
+    }
+
+    #stop-2 .timeline div {
+      display: grid;
+      grid-template-columns: 80px 1fr;
+      gap: 24px;
+      border-top: 1px solid var(--line);
+      padding-top: 14px;
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-dim)
+    }
+
+    #stop-2 .timeline div b {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 24px;
+      text-transform: none;
+      letter-spacing: -.01em
+    }
+
+    /* products stop — list */
+    #stop-3 .right {
+      justify-self: end;
+      max-width: 520px;
+      width: 100%
+    }
+
+    #stop-3 .list {
+      border-top: 1px solid var(--line)
+    }
+
+    #stop-3 .list .row {
+      display: grid;
+      grid-template-columns: 40px 1fr 36px;
+      align-items: center;
+      padding: 18px 0;
+      border-bottom: 1px solid var(--line);
+      transition: padding-left .4s, background .4s
+    }
+
+    #stop-3 .list .row:hover {
+      padding-left: 14px;
+      background: rgba(212, 165, 116, .04)
+    }
+
+    #stop-3 .list .row .n {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--gold);
+      letter-spacing: .14em
+    }
+
+    #stop-3 .list .row .name {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-size: 28px;
+      line-height: 1;
+      letter-spacing: -.01em
+    }
+
+    #stop-3 .list .row .name em {
+      font-style: italic;
+      color: var(--gold)
+    }
+
+    #stop-3 .list .row .arr {
+      justify-self: end;
+      width: 28px;
+      height: 28px;
+      border: 1px solid var(--line);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .3s, border-color .3s
+    }
+
+    #stop-3 .list .row:hover .arr {
+      background: var(--gold);
+      border-color: var(--gold)
+    }
+
+    #stop-3 .list .row .arr svg {
+      width: 11px;
+      stroke: var(--ink);
+      transition: stroke .3s
+    }
+
+    #stop-3 .list .row:hover .arr svg {
+      stroke: var(--bg)
+    }
+
+    /* reach stop — countries */
+    #stop-4 .right {
+      justify-self: end;
+      max-width: 520px;
+      position: relative
+    }
+
+    #stop-4 .stat {
+      font-family: var(--serif);
+      font-weight: 200;
+      font-style: italic;
+      font-size: clamp(160px, 18vw, 260px);
+      line-height: .85;
+      color: var(--gold);
+      letter-spacing: -.04em;
+      text-shadow: 0 0 60px rgba(9, 26, 22, 0.95), 0 0 24px rgba(9, 26, 22, 0.95)
+    }
+
+    #stop-4 .stat sup {
+      font-size: .3em;
+      vertical-align: top;
+      color: var(--ink-dim);
+      font-style: normal
+    }
+
+    #stop-4 .stat-lbl {
+      font-family: var(--mono);
+      font-size: 10px;
+      letter-spacing: .14em;
+      text-transform: uppercase;
+      color: var(--ink-dim);
+      margin-top: 14px;
+      margin-bottom: 32px;
+      text-shadow: 0 0 16px rgba(9, 26, 22, 0.9)
+    }
+
+    #stop-4 .countries {
+      font-family: var(--serif);
+      font-weight: 300;
+      font-style: italic;
+      font-size: 18px;
+      line-height: 1.7;
+      color: var(--ink);
+      text-shadow: 0 0 22px rgba(9, 26, 22, 0.95), 0 0 8px rgba(9, 26, 22, 0.95)
+    }
+
+    #stop-4 .countries span {
+      display: inline-block;
+      margin: 0 .25em;
+      transition: color .3s
+    }
+
+    #stop-4 .countries span:hover {
+      color: var(--gold)
+    }
+
+    /* contact stop — center cta */
+    #stop-5 {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 0 14vw
+    }
+
+    #stop-5 .copy {
+      max-width: none
+    }
+
+    #stop-5 .num {
+      margin-bottom: 24px
+    }
+
+    #stop-5 h2 {
+      font-family: var(--serif);
+      font-weight: 200;
+      font-style: italic;
+      font-size: clamp(56px, 9vw, 140px);
+      line-height: .9;
+      letter-spacing: -.035em
+    }
+
+    #stop-5 h2 b {
+      font-style: normal;
+      font-weight: 300;
+      color: var(--gold)
+    }
+
+    #stop-5 .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 18px;
+      margin-top: 50px;
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: .18em;
+      text-transform: uppercase;
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      padding: 20px 40px;
+      border-radius: 99px;
+      transition: background .4s, color .4s, padding .4s;
+      pointer-events: auto
+    }
+
+    #stop-5 .btn:hover {
+      background: var(--gold);
+      color: var(--bg);
+      padding: 20px 56px
+    }
+
+    #stop-5 .btn .arr {
+      width: 18px;
+      height: 1px;
+      background: currentColor;
+      position: relative
+    }
+
+    #stop-5 .btn .arr::after {
+      content: "";
+      position: absolute;
+      right: 0;
+      top: -3px;
+      width: 7px;
+      height: 7px;
+      border-right: 1px solid currentColor;
+      border-top: 1px solid currentColor;
+      transform: rotate(45deg)
+    }
+
+    @media (max-width:1200px) {
+      #stop-2 .stat {
+        font-size: clamp(140px, 16vw, 220px)
+      }
+
+      #stop-4 .stat {
+        font-size: clamp(120px, 15vw, 200px)
+      }
+
+      #stop-4 .countries {
+        font-size: 16px;
+        line-height: 1.6
+      }
+    }
+
+    @media (max-width:1024px) {
+      /* .rail-l,
+      .rail-r {
+        display: none
+      } */
+
+      #stop-0 {
+        padding-left: clamp(24px, 7vw, 10vw);
+        padding-right: clamp(24px, 7vw, 10vw)
+      }
+    }
+
+    @media (max-width:900px) {
+      body {
+        cursor: auto
+      }
+
+      html,
+      body {
+        scroll-snap-type: y mandatory;
+      }
+
+      * {
+        cursor: auto !important
+      }
+
+      .cursor {
+        display: none
+      }
+
+      .rail-l,
+      .rail-r {
+        display: none
+      }
+
+      .stage {
+        position: relative;
+        inset: auto;
+        padding-top: 96px;
+        z-index: 8;
+        pointer-events: auto
+      }
+
+      .scroller {
+        display: none
+      }
+
+      .stop {
+        grid-template-columns: 1fr;
+        position: relative;
+        inset: auto;
+        min-height: calc(100svh - 96px);
+        opacity: 0;
+        transform: translateY(28px) scale(0.99);
+        pointer-events: auto;
+        transition: opacity .7s cubic-bezier(.22, .8, .26, 1), transform .7s cubic-bezier(.22, .8, .26, 1);
+        padding: 44px 24px 52px;
+        align-items: start;
+        gap: 20px;
+        border-bottom: 1px solid var(--line);
+        scroll-snap-align: start;
+        scroll-snap-stop: always
+      }
+
+      .stop.is-visible {
+        opacity: 1 !important;
+        transform: none !important;
+      }
+
+      .stop .copy {
+        max-width: none
+      }
+
+      #stop-0 {
+        padding-left: 24px;
+        padding-right: 24px;
+        padding-top: 28px;
+        padding-bottom: 52px;
+        align-items: start
+      }
+
+      #stop-1 .right,
+      #stop-2 .right,
+      #stop-3 .right,
+      #stop-4 .right {
+        justify-self: start;
+        max-width: none;
+        margin-top: 24px
+      }
+
+      #stop-1 .right {
+        grid-template-columns: 1fr 1fr
+      }
+
+      #stop-2 .timeline div {
+        grid-template-columns: 70px 1fr;
+        gap: 16px
+      }
+
+      #stop-3 .list .row {
+        grid-template-columns: 34px 1fr 32px
+      }
+
+      #stop-5 {
+        padding: 24px
+      }
+
+      header.top .lang {
+        display: none
+      }
+    }
+
+    @media (max-width:700px) {
+      #stop-1 .right {
+        grid-template-columns: 1fr
+      }
+
+      #stop-3 .list .row .name {
+        font-size: 24px
+      }
+
+      #stop-4 .countries {
+        font-size: 15px
+      }
+
+      #stop-1 {
+        grid-template-columns: 1fr
+      }
+    }
+
+    @media (max-width:768px) {
+      .stage {
+        padding-top: 88px
+      }
+
+      .stop {
+        padding: 69px 20px 46px
+      }
+
+      #stop-0 {
+        padding-left: 20px;
+        padding-right: 20px;
+        padding-top: 69px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      .stop h1 {
+        font-size: clamp(42px, 12vw, 76px)
+      }
+
+      .stop h2 {
+        font-size: clamp(34px, 10vw, 56px)
+      }
+
+      #stop-5 {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+      }
+
+      #stop-5 h2 {
+        font-size: clamp(46px, 11vw, 84px)
+      }
+    }
+
+    @media (max-width:600px) {
+      .stage {
+        padding-top: 82px
+      }
+
+      .stop {
+        padding: 69px 18px 42px
+      }
+
+      #stop-0 {
+        padding-left: 18px;
+        padding-right: 18px
+      }
+
+      #stop-0 .meta {
+        gap: 14px;
+        font-size: 10px
+      }
+
+      #stop-4 .countries {
+        font-size: 14px;
+        line-height: 1.65
+      }
+    }
+
+    @media (max-width:500px) {
+      header.top {
+        padding: 14px 14px
+      }
+
+      .stage {
+        padding-top: 74px
+      }
+
+      .stop {
+        padding: 100px 14px 34px
+      }
+
+      #stop-0 {
+        padding-left: 14px;
+        padding-right: 14px
+      }
+
+      .stop h1 {
+        font-size: clamp(34px, 12vw, 56px)
+      }
+
+      .stop h2 {
+        font-size: clamp(28px, 10vw, 44px)
+      }
+
+      #stop-3 .list .row .name {
+        font-size: 21px
+      }
+    }
+
+    @media (max-width:400px) {
+      .stage {
+        padding-top: 68px
+      }
+
+      .stop {
+        padding: 100px 12px 65px
+      }
+
+      #stop-0 {
+        padding-left: 12px;
+        padding-right: 12px
+      }
+
+      .stop p,
+      #stop-0 .lede {
+        font-size: 13px;
+        line-height: 1.62
+      }
+
+      #stop-5 .btn {
+        width: 100%;
+        justify-content: center;
+        padding: 16px 20px
+      }
+    }
+
+    @media (max-width:350px) {
+      .stage {
+        padding-top: 64px
+      }
+
+      .stop {
+        padding: 100px 10px 26px
+      }
+
+      #stop-0 {
+        padding-left: 10px;
+        padding-right: 10px
+      }
+
+      .stop h1 {
+        font-size: clamp(30px, 11vw, 44px)
+      }
+
+      .stop h2 {
+        font-size: clamp(24px, 9vw, 36px)
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+
+      *,
+      *::before,
+      *::after {
+        animation-duration: .01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .01ms !important;
+        scroll-behavior: auto !important
+      }
+
+      body::after {
+        opacity: .03
+      }
+
+      @media (max-width:900px) {
+        .stop {
+          opacity: 1 !important;
+          transform: none !important;
+        }
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <div id="loader" aria-hidden="true">
+    <svg viewBox="0 0 80 80">
+      <circle class="ring" cx="40" cy="40" r="35" />
+      <circle class="dot" cx="40" cy="40" r="3" />
+    </svg>
+    <div class="lbl"><span>PG Commodities</span><span>Loading 2026</span></div>
+  </div>
+
+  <div class="cursor" id="cursor"></div>
+  <div class="cursor dot" id="cursorDot"></div>
+
+  <div class="webgl">
+    <canvas id="scene"></canvas>
+  </div>
+  <div class="vignette"></div>
+
+  <div class="progress" id="progress"></div>
+
+  <header class="top">
+    <a href="#" class="mark">PG Commodities<sup>EST. 1975</sup></a>
+    <div class="lang"><b>EN</b><span>·</span><span>عربي</span></div>
+  </header>
+
+  <nav class="rail-l" id="rail">
+    <a data-stop="0" href="#stop-0"><span class="d"></span><span class="lbl">Origin</span></a>
+    <a data-stop="1" href="#stop-1"><span class="d"></span><span class="lbl">Standard</span></a>
+    <a data-stop="2" href="#stop-2"><span class="d"></span><span class="lbl">Heritage</span></a>
+    <a data-stop="3" href="#stop-3"><span class="d"></span><span class="lbl">Lines</span></a>
+    <a data-stop="4" href="#stop-4"><span class="d"></span><span class="lbl">Reach</span></a>
+    <a data-stop="5" href="#stop-5"><span class="d"></span><span class="lbl">Grow with us</span></a>
+  </nav>
+
+  <div class="rail-r"><span class="now" id="railR">01 / 06 — Origin</span></div>
+
+  <div class="scroll-hint" id="hint">
+    <span>Scroll to discover</span>
+    <span class="arr"></span>
+  </div>
+
+  <!-- Fixed stage with overlays -->
+  <div class="stage" id="stage">
+
+    <!-- stop 0 -->
+    <section class="stop" id="stop-0">
+      <div class="copy">
+        <div class="meta"><span class="ln"></span><span>(01 / 06) — Origin Pakistan, Delivered Worldwide</span></div>
+        <h1>
+          <span class="l">Processed</span>
+          <span class="l">to <em style="font-style:italic;color:var(--gold)">Specification.</em></span>
+          <span class="b">Delivered to Standard.</span>
+        </h1>
+        <p class="lede">A four-generation family processor of sesame, grains and produce. Machine-cleaned, color-sorted
+          and shipped against the buyer's spec — with traceability back to the farm gate.</p>
+      </div>
+    </section>
+
+    <!-- stop 1 -->
+    <section class="stop" id="stop-1">
+      <div class="left">
+        <div class="num">(02 / 06) — The Standard</div>
+        <h2>A processor that <em>thinks</em> like a buyer.</h2>
+        <p>Four working principles, in place since 1975 — and printed on every spec sheet that leaves the line.</p>
+      </div>
+      <div class="right">
+        <div class="v">
+          <div class="n">01</div>
+          <h3>Process to <em>spec</em></h3>
+          <p>Machine cleaning, hulling, color sorting and sieving — built around the buyer's tolerance bands.</p>
+        </div>
+        <div class="v">
+          <div class="n">02</div>
+          <h3>Your label, <em>our</em> line</h3>
+          <p>Private-label processing and packaging in retail and food-service formats. Your art, our certified
+            facility.</p>
+        </div>
+        <div class="v">
+          <div class="n">03</div>
+          <h3>Trace the <em>origin</em></h3>
+          <p>Every lot links back to a registered farm in Punjab and Sindh. Audit-ready documentation on request.</p>
+        </div>
+        <div class="v">
+          <div class="n">04</div>
+          <h3>Show the <em>work</em></h3>
+          <p>Real-time intake, processing and shipping reports. LC and tech-spec negotiation handled in-house.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- stop 2 -->
+    <section class="stop" id="stop-2">
+      <div class="left">
+        <div class="num">(03 / 06) — Heritage</div>
+        <h2>Four generations.<br><em>One</em> standard.</h2>
+        <p>What began in 1975 as a single trade desk now runs a vertically integrated chain — from registered grower
+          contracts to colour-sorted, container-loaded export shipments.</p>
+        <p>The brief hasn't changed in fifty years: process to the spec the buyer wrote, and document everything you did
+          to get there.</p>
+      </div>
+      <div class="right">
+        <div class="stat">04</div>
+        <div class="stat-lbl">Generations of service since 1975</div>
+        <div class="timeline">
+          <div><b>1975</b><span>Founded as a single trade desk</span></div>
+          <div><b>1992</b><span>First sesame export shipment</span></div>
+          <div><b>2008</b><span>EU compliance certification</span></div>
+          <div><b>2024</b><span>Eleven active export markets</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- stop 3 -->
+    <section class="stop" id="stop-3">
+      <div class="left">
+        <div class="num">(04 / 06) — Lines</div>
+        <h2>Six lines.<br><em>One</em> standard of finish.</h2>
+        <p>Each product line is processed against the buyer's published spec, with a sample shipment available before
+          any letter of credit is opened.</p>
+      </div>
+      <div class="right">
+        <div class="list">
+          <div class="row"><span class="n">/01</span><span class="name">Sesame <em>Seed</em></span><span
+              class="arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+          <div class="row"><span class="n">/02</span><span class="name"><em>White</em> Eggs</span><span class="arr"><svg
+                viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+          <div class="row"><span class="n">/03</span><span class="name">Potato <em>—</em> wholesale</span><span
+              class="arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+          <div class="row"><span class="n">/04</span><span class="name">Yellow <em>Maize</em></span><span
+              class="arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+          <div class="row"><span class="n">/05</span><span class="name">Basmati <em>Rice</em></span><span
+              class="arr"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+          <div class="row"><span class="n">/06</span><span class="name">Red <em>Onion</em></span><span class="arr"><svg
+                viewBox="0 0 24 24" fill="none" stroke-width="1.5">
+                <path d="M5 12h14M13 6l6 6-6 6" />
+              </svg></span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- stop 4 -->
+    <section class="stop" id="stop-4">
+      <div class="left">
+        <div class="num">(05 / 06) — Reach</div>
+        <h2>Origin Pakistan.<br><em>Delivered</em> to eleven countries.</h2>
+        <p>Sea freight from Karachi, with technical and LC negotiation handled in-house. Active buyers across Europe,
+          the GCC and East Asia.</p>
+      </div>
+      <div class="right">
+        <div class="stat">11<sup>+</sup></div>
+        <div class="stat-lbl">Active export markets — 2026</div>
+        <div class="countries"><span>United Kingdom</span> · <span>Germany</span> · <span>Italy</span> · <span>Saudi
+            Arabia</span> · <span>UAE</span> · <span>Pakistan</span> · <span>Bangladesh</span> · <span>South
+            Korea</span> · <span>Sri Lanka</span> · <span>Malaysia</span> · <span>Singapore</span></div>
+      </div>
+    </section>
+
+    <!-- stop 5 -->
+    <section class="stop" id="stop-5">
+      <div class="copy">
+        <div class="num">(06 / 06) — Grow With Us</div>
+        <h2>Send us your <b>spec sheet.</b><br>We'll send back a <b>sample.</b></h2>
+        <a href="mailto:info@pgcommodities.biz" class="btn"><span>Request a sample shipment</span><span
+            class="arr"></span></a>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- Scroll height container -->
+  <div class="scroller"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+  <script>
+    /* ============================================================
+       PG COMMODITIES — IMMERSIVE
+       ------------------------------------------------------------
+       MAIN IDEA:
+       This script creates a full-screen immersive Three.js scene
+       that stays fixed in the background while the user scrolls
+       through sections.
+  
+       WHAT THIS SCRIPT CONTAINS:
+       1) Loader animation
+       2) Custom cursor
+       3) Three.js renderer / scene / camera
+       4) Lights
+       5) Procedural sesame stalk model
+       6) Pods / leaves / particles / globe
+       7) Scroll-driven camera movement
+       8) Section crossfade logic
+       9) Animation loop
+       10) Resize handling
+  
+       ============================================================ */
+
+
+    /* ============================================================
+       1) LOADER
+       ------------------------------------------------------------
+       PURPOSE:
+       When page loads, hide the loader after 1.5s.
+  
+       CHANGE HERE IF:
+       - you want loader to disappear faster/slower
+       - you want to remove loader logic completely
+       ============================================================ */
+    window.addEventListener("load", () => {
+      // 1500 = 1.5 seconds
+      setTimeout(() => document.getElementById("loader").classList.add("gone"), 1500);
+    });
+
+
+    /* ============================================================
+       2) CUSTOM CURSOR
+       ------------------------------------------------------------
+       PURPOSE:
+       Creates a large smooth-follow cursor and a small exact dot.
+       Disabled automatically on touch/coarse pointer devices.
+  
+       GLOBAL VARIABLES IN THIS SECTION:
+       - cursor, cursorDot = DOM elements
+       - isCoarsePointer = detects touch/mobile-like input
+       - reduceMotion = respects user OS motion settings
+       - mx, my = real mouse position
+       - cx, cy = smoothed cursor position
+  
+       CHANGE HERE IF:
+       - you want to remove custom cursor
+       - you want to change cursor smoothness
+       - you want hover expansion effect on more/fewer elements
+       ============================================================ */
+    const cursor = document.getElementById("cursor");
+    const cursorDot = document.getElementById("cursorDot");
+
+    // Detect touch/coarse pointer devices like phones/tablets
+    const isCoarsePointer = window.matchMedia("(pointer: coarse)").matches;
+
+    // Respect accessibility preference for reduced motion
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    // Global mouse coordinates (live)
+    let mx = innerWidth / 2, my = innerHeight / 2;
+
+    // Smoothed cursor coordinates (lerped)
+    let cx = mx, cy = my;
+
+    if (!isCoarsePointer) {
+      // Track exact mouse movement
+      addEventListener("mousemove", e => {
+        mx = e.clientX;
+        my = e.clientY;
+
+        // Small dot follows exact mouse instantly
+        cursorDot.style.transform = `translate(${mx}px,${my}px) translate(-50%,-50%)`;
+      });
+
+      // Smooth-follow large cursor
+      (function loop() {
+        // 0.18 = cursor follow smoothness/speed
+        // increase => more snappy
+        // decrease => more laggy/smooth
+        cx += (mx - cx) * 0.18;
+        cy += (my - cy) * 0.18;
+
+        cursor.style.transform = `translate(${cx}px,${cy}px) translate(-50%,-50%)`;
+        requestAnimationFrame(loop);
+      })();
+
+      // Add hover state when entering interactive elements
+      document.querySelectorAll("a,button,.row,.btn").forEach(el => {
+        el.addEventListener("mouseenter", () => cursor.classList.add("hover"));
+        el.addEventListener("mouseleave", () => cursor.classList.remove("hover"));
+      });
+    } else {
+      // Hide custom cursor on mobile/touch devices
+      cursor.style.display = "none";
+      cursorDot.style.display = "none";
+    }
+
+
+    /* ============================================================
+       3) THREE.JS ROOT SETUP
+       ------------------------------------------------------------
+       THIS IS THE MAIN ROOT OF YOUR 3D SYSTEM.
+  
+       WHAT IS "ROOT" HERE?
+       In this script, the practical rendering root starts from:
+       - canvas
+       - renderer
+       - scene
+       - camera
+  
+       MOST IMPORTANT OBJECTS:
+       - canvas   = HTML canvas where WebGL renders
+       - renderer = Three.js renderer
+       - scene    = main 3D world container
+       - camera   = viewer's eye
+  
+       CHANGE HERE IF:
+       - you want better/lower performance
+       - you want different camera FOV
+       - you want to change scene fog
+       ============================================================ */
+
+    // Canvas element where Three.js draws the 3D content
+    const canvas = document.getElementById("scene");
+
+    /* ------------------------------------------------------------
+       QUALITY / PERFORMANCE CONTROLS
+       ------------------------------------------------------------
+       This is one of the MOST IMPORTANT global config blocks.
+  
+       CHANGE HERE TO CONTROL:
+       - render sharpness
+       - geometry detail
+       - particle count
+       - globe dot density
+  
+       NOTES:
+       - Higher values = better visuals, heavier performance
+       - Lower values = lighter performance, less detail
+       ------------------------------------------------------------ */
+    const quality = {
+      // dpr = device pixel ratio cap
+      // increase for sharper render, decrease for better performance
+      dpr: isCoarsePointer ? 1.2 : 1.8,
+
+      // stalkSegs = number of segments in stalk tube
+      // more = smoother stalk
+      stalkSegs: isCoarsePointer ? 170 : 260,
+
+      // radial detail of stalk tube
+      stalkRadialSegs: isCoarsePointer ? 12 : 16,
+
+      // atmospheric floating particles count
+      atmoCount: isCoarsePointer ? 320 : 600,
+
+      // globe point-cloud density
+      globeDots: isCoarsePointer ? 2200 : 5200,
+    };
+
+    /* ------------------------------------------------------------
+       RENDERER
+       ------------------------------------------------------------
+       Responsible for drawing the scene to canvas.
+       ------------------------------------------------------------ */
+    const renderer = new THREE.WebGLRenderer({
+      canvas,
+      antialias: true,
+      alpha: true,
+      powerPreference: "high-performance"
+    });
+
+    // Controls rendering sharpness
+    renderer.setPixelRatio(Math.min(devicePixelRatio, quality.dpr));
+
+    // Make renderer full screen
+    renderer.setSize(innerWidth, innerHeight);
+
+    // Transparent background
+    renderer.setClearColor(0x000000, 0);
+
+    /* ------------------------------------------------------------
+       SCENE = MAIN 3D WORLD
+       ------------------------------------------------------------
+       This is your main scene object.
+       EVERYTHING 3D gets added into this scene unless grouped first.
+       ------------------------------------------------------------ */
+    const scene = new THREE.Scene();
+
+    // Fog helps create atmospheric depth
+    // scene.fog = new THREE.Fog(color, near, far)
+    // near = where fog starts
+    // far  = where fog becomes strong
+    scene.fog = new THREE.Fog(0x091a16, 8, 38);
+
+    /* ------------------------------------------------------------
+       CAMERA
+       ------------------------------------------------------------
+       Main perspective camera.
+  
+       PARAMETERS:
+       38  = FOV
+       aspect = width/height
+       0.1 = near clipping plane
+       200 = far clipping plane
+  
+       CHANGE HERE TO CONTROL:
+       - camera lens feel (FOV)
+       - visible distance
+       ------------------------------------------------------------ */
+    const camera = new THREE.PerspectiveCamera(42, innerWidth / innerHeight, 0.1, 200);
+
+
+    /* ============================================================
+       4) LIGHTING
+       ------------------------------------------------------------
+       This is where the scene lighting is controlled.
+  
+       CHANGE HERE TO CONTROL:
+       - light color
+       - light intensity
+       - light position
+       - overall mood
+  
+       QUICK GUIDE:
+       - ambient = overall soft fill light
+       - key     = main directional light
+       - rim     = edge/highlight light
+       - fill    = warm point light for extra richness
+       ============================================================ */
+
+    // Soft base light across the whole scene
+    const ambient = new THREE.AmbientLight(0xfff1d6, 0.35);
+    scene.add(ambient);
+
+    // Main hero/key light
+    const key = new THREE.DirectionalLight(0xffd9a8, 1.4);
+    key.position.set(5, 8, 4); // x, y, z
+    scene.add(key);
+
+    // Rim light adds edge highlight / depth
+    const rim = new THREE.DirectionalLight(0xffe6b8, 0.8);
+    rim.position.set(-6, 4, -3);
+    scene.add(rim);
+
+    // Point light adds local warm glow
+    const fill = new THREE.PointLight(0xffb060, 0.6, 30);
+    fill.position.set(0, 6, 6);
+    scene.add(fill);
+
+
+    /* ============================================================
+       5) GROUND / HORIZON PLANE
+       ------------------------------------------------------------
+       Invisible-ish ground plane mainly used as a spatial anchor.
+       Opacity is 0.0, so currently it is not visible.
+  
+       CHANGE HERE IF:
+       - you want visible ground
+       - you want different floor position
+       ============================================================ */
+    const groundGeo = new THREE.PlaneGeometry(80, 80, 1, 1);
+    const groundMat = new THREE.MeshBasicMaterial({
+      color: 0x0a1f1a,
+      transparent: true,
+      opacity: 0.0
+    });
+    const ground = new THREE.Mesh(groundGeo, groundMat);
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.y = -2.5;
+    scene.add(ground);
+
+
+    /* ============================================================
+       6) PROCEDURAL SESAME STALK
+       ------------------------------------------------------------
+       This is the main hero 3D object.
+  
+       STRUCTURE:
+       - create curve points
+       - create a CatmullRom curve
+       - build custom tapered tube along that curve
+       - create material
+       - add stalk mesh to scene
+  
+       CHANGE HERE TO CONTROL:
+       - stalk shape
+       - stalk bend
+       - stalk thickness
+       - stalk material look
+       ============================================================ */
+
+    // Base points used to generate the stalk curve
+    const stalkPoints = [];
+
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      const y = -2 + t * 16;
+
+      // Natural side-to-side bend / sway
+      const x = Math.sin(t * Math.PI * 0.85) * 0.55 + Math.sin(t * 7.3) * 0.035;
+      const z = Math.cos(t * Math.PI * 0.85) * 0.32 + Math.cos(t * 6.1) * 0.03;
+
+      stalkPoints.push(new THREE.Vector3(x, y, z));
+    }
+
+    // Smooth curve passing through stalk points
+    const stalkCurve = new THREE.CatmullRomCurve3(
+      stalkPoints,
+      false,
+      "catmullrom",
+      0.5
+    );
+
+    /* ------------------------------------------------------------
+       CUSTOM TAPERED TUBE BUILDER
+       ------------------------------------------------------------
+       Creates custom tube geometry along a curve with variable radius.
+  
+       IMPORTANT CONTROL POINT:
+       radiusFn(t) decides thickness along the stalk.
+       That is the key place to make stalk thicker/thinner.
+       ------------------------------------------------------------ */
+    function buildTaperedTube(curve, segs, radialSegs, radiusFn) {
+      const positions = [];
+      const normals = [];
+      const indices = [];
+
+      // Frenet frames define orientation along curve
+      const frames = curve.computeFrenetFrames(segs, false);
+
+      for (let i = 0; i <= segs; i++) {
+        const t = i / segs;
+        const center = curve.getPointAt(t);
+        const N = frames.normals[i];
+        const B = frames.binormals[i];
+        const r = radiusFn(t); // radius at this point
+
+        for (let j = 0; j <= radialSegs; j++) {
+          const ang = (j / radialSegs) * Math.PI * 2;
+          const sn = Math.sin(ang), cs = Math.cos(ang);
+
+          const nx = cs * N.x + sn * B.x;
+          const ny = cs * N.y + sn * B.y;
+          const nz = cs * N.z + sn * B.z;
+
+          positions.push(
+            center.x + r * nx,
+            center.y + r * ny,
+            center.z + r * nz
+          );
+
+          normals.push(nx, ny, nz);
+        }
+      }
+
+      for (let i = 0; i < segs; i++) {
+        for (let j = 0; j < radialSegs; j++) {
+          const a = i * (radialSegs + 1) + j;
+          const b = (i + 1) * (radialSegs + 1) + j;
+          const c = (i + 1) * (radialSegs + 1) + j + 1;
+          const d = i * (radialSegs + 1) + j + 1;
+          indices.push(a, b, d, b, c, d);
+        }
+      }
+
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.Float32BufferAttribute(positions, 3));
+      geo.setAttribute("normal", new THREE.Float32BufferAttribute(normals, 3));
+      geo.setIndex(indices);
+
+      return geo;
+    }
+
+    /* ------------------------------------------------------------
+       STALK GEOMETRY / MATERIAL / MESH
+       ------------------------------------------------------------
+       MAIN THICKNESS CONTROL:
+       t => 0.155 * (1 - t * 0.78) + 0.025
+  
+       If you want:
+       - thicker stalk => increase 0.155 or 0.025
+       - less taper     => reduce 0.78
+       ------------------------------------------------------------ */
+    const stalkGeo = buildTaperedTube(
+      stalkCurve,
+      quality.stalkSegs,
+      quality.stalkRadialSegs,
+      t => 0.155 * (1 - t * 0.78) + 0.025
+    );
+
+    const stalkMat = new THREE.MeshStandardMaterial({
+      color: 0x3a4d2a,
+      roughness: 0.78,
+      metalness: 0.0,
+      emissive: 0x0a1f0c,
+      emissiveIntensity: 0.18,
+    });
+
+    const stalk = new THREE.Mesh(stalkGeo, stalkMat);
+    scene.add(stalk);
+
+
+    /* ============================================================
+       7) CAPSULE POD SHADER
+       ------------------------------------------------------------
+       Custom shader for pod glow / fresnel / opening effect.
+  
+       CHANGE HERE TO CONTROL:
+       - pod colors
+       - glow feel
+       - open animation look
+       ============================================================ */
+    const capsuleVert = `
+varying vec3 vNormal;
+varying vec3 vViewDir;
+varying float vY;
+void main(){
+  vec4 mv = modelViewMatrix * vec4(position,1.0);
+  vNormal = normalize(normalMatrix * normal);
+  vViewDir = normalize(-mv.xyz);
+  vY = position.y;
+  gl_Position = projectionMatrix * mv;
+}
+`;
+
+    const capsuleFrag = `
+precision highp float;
+varying vec3 vNormal;
+varying vec3 vViewDir;
+varying float vY;
+uniform float uTime;
+uniform float uOpen;
+void main(){
+  float fres = pow(1.0 - max(dot(vNormal, vViewDir), 0.0), 2.0);
+  vec3 base = vec3(0.30, 0.26, 0.16);
+  vec3 mid  = vec3(0.83, 0.65, 0.42);
+  vec3 hi   = vec3(0.99, 0.88, 0.68);
+  float pulse = 0.5 + 0.5*sin(uTime*0.7 + vY*2.4);
+  vec3 col = mix(base, mid, fres);
+  col = mix(col, hi, fres*fres * (0.7 + 0.3*pulse));
+  col = mix(col, hi*1.15, uOpen*0.55);
+  gl_FragColor = vec4(col, 1.0);
+}
+`;
+
+
+    /* ============================================================
+       8) LEAF GEOMETRY + MATERIAL
+       ------------------------------------------------------------
+       Procedural leaf shape with slight bend/droop.
+  
+       CHANGE HERE TO CONTROL:
+       - leaf shape
+       - droop amount
+       - leaf width taper
+       - leaf material
+       ============================================================ */
+    function buildLeafGeo() {
+      const shape = new THREE.Shape();
+
+      // Define 2D leaf outline
+      shape.moveTo(0, 0);
+      shape.bezierCurveTo(0.16, 0.18, 0.22, 0.55, 0.10, 1.05);
+      shape.bezierCurveTo(0.05, 1.18, -0.05, 1.18, -0.10, 1.05);
+      shape.bezierCurveTo(-0.22, 0.55, -0.16, 0.18, 0, 0);
+
+      const g = new THREE.ShapeGeometry(shape, 36);
+
+      // Bend and taper the flat geometry
+      const pos = g.attributes.position;
+      for (let i = 0; i < pos.count; i++) {
+        const x = pos.getX(i);
+        const y = pos.getY(i);
+
+        // droop = how much the leaf bends in Z
+        const droop = y * y * 0.32;
+
+        // taper = how much width narrows upward
+        const taper = 1.0 - y * 0.18;
+
+        pos.setX(i, x * taper);
+        pos.setZ(i, droop);
+      }
+
+      pos.needsUpdate = true;
+      g.computeVertexNormals();
+      return g;
+    }
+
+    const leafGeo = buildLeafGeo();
+
+    const leafMat = new THREE.MeshStandardMaterial({
+      color: 0x3d5b2a,
+      roughness: 0.62,
+      metalness: 0.0,
+      side: THREE.DoubleSide,
+      emissive: 0x142a10,
+      emissiveIntensity: 0.18,
+    });
+
+
+    /* ============================================================
+       9) POD GEOMETRY
+       ------------------------------------------------------------
+       Procedural pod created with LatheGeometry.
+  
+       CHANGE HERE TO CONTROL:
+       - pod height
+       - pod thickness
+       - pod profile
+       ============================================================ */
+    function buildPodGeo() {
+      const pts = [];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        const y = t * 0.62;
+        const r = 0.075 * Math.sin(t * Math.PI) * 1.05 + 0.012;
+        pts.push(new THREE.Vector2(r, y));
+      }
+      return new THREE.LatheGeometry(pts, 5);
+    }
+
+    const podBaseGeo = buildPodGeo();
+
+
+    /* ============================================================
+       10) NODE SYSTEM: LEAVES + PODS
+       ------------------------------------------------------------
+       Adds repeated leaf-pair nodes along the stalk and pod capsules
+       on upper nodes.
+  
+       CHANGE HERE TO CONTROL:
+       - number of nodes
+       - where pods start appearing
+       - leaf randomness
+       - pod offset / tilt
+       ============================================================ */
+    const NODES = 11;
+    const capsules = []; // global list of pod meshes for animation later
+
+    for (let n = 0; n < NODES; n++) {
+      const t = 0.15 + (n / (NODES - 1)) * 0.80;
+      const p = stalkCurve.getPointAt(t);
+      const tan = stalkCurve.getTangentAt(t).normalize();
+
+      // Alternate orientation between x-axis and z-axis
+      const baseDir = (n % 2 === 0)
+        ? new THREE.Vector3(1, 0, 0)
+        : new THREE.Vector3(0, 0, 1);
+
+      // Project direction onto plane perpendicular to stalk tangent
+      const out = baseDir.clone()
+        .sub(tan.clone().multiplyScalar(baseDir.dot(tan)))
+        .normalize();
+
+      /* ----------------------------------------------------------
+         LEAF PAIR
+         ---------------------------------------------------------- */
+      for (const side of [1, -1]) {
+        const leaf = new THREE.Mesh(leafGeo, leafMat);
+        leaf.position.copy(p);
+
+        const dirS = out.clone().multiplyScalar(side);
+
+        // Rotate leaf so its local up direction matches desired direction
+        const q = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          dirS
+        );
+        leaf.quaternion.copy(q);
+
+        // Random slight scale variation
+        leaf.scale.setScalar(0.95 + Math.random() * 0.25);
+
+        // Organic tilt / twist
+        leaf.rotateX(-0.45 - Math.random() * 0.18);
+        leaf.rotateZ((Math.random() - 0.5) * 0.25);
+
+        scene.add(leaf);
+      }
+
+      /* ----------------------------------------------------------
+         CAPSULE PODS
+         ----------------------------------------------------------
+         Only upper nodes get pods.
+         Change "n >= 4" to adjust from which node pods begin.
+         ---------------------------------------------------------- */
+      if (n >= 4) {
+        const uniforms = {
+          uTime: { value: 0 },
+          uOpen: { value: 0 }
+        };
+
+        const mat = new THREE.ShaderMaterial({
+          vertexShader: capsuleVert,
+          fragmentShader: capsuleFrag,
+          uniforms
+        });
+
+        const cap = new THREE.Mesh(podBaseGeo, mat);
+        const podSide = (n % 2 === 0) ? 1 : -1;
+
+        // Pod placement relative to node
+        cap.position
+          .copy(p)
+          .addScaledVector(out, 0.10 * podSide)
+          .addScaledVector(tan, 0.06);
+
+        // Align pod to stalk tangent
+        const qcap = new THREE.Quaternion().setFromUnitVectors(
+          new THREE.Vector3(0, 1, 0),
+          tan
+        );
+        cap.quaternion.copy(qcap);
+
+        // Slight outward tilt
+        cap.rotateZ(podSide * 0.18);
+
+        // Save uniforms and t into userData for later animation access
+        cap.userData.uniforms = uniforms;
+        cap.userData.t = t;
+
+        scene.add(cap);
+        capsules.push(cap);
+
+        // Tiny connecting stem between stalk and pod
+        const stemPts = [p.clone(), cap.position.clone()];
+        const stemGeo = new THREE.TubeGeometry(
+          new THREE.CatmullRomCurve3(stemPts),
+          4,
+          0.011,
+          6,
+          false
+        );
+        const stem = new THREE.Mesh(stemGeo, stalkMat);
+        scene.add(stem);
+      }
+    }
+
+
+    /* ============================================================
+       11) ATMOSPHERIC PARTICLES
+       ------------------------------------------------------------
+       Floating decorative particles.
+  
+       CHANGE HERE TO CONTROL:
+       - amount of particles  -> quality.atmoCount
+       - particle size        -> size
+       - particle opacity     -> opacity
+       - particle area spread -> random position range
+       ============================================================ */
+    const ATMO = quality.atmoCount;
+    const atmoPos = new Float32Array(ATMO * 3);
+
+    for (let i = 0; i < ATMO; i++) {
+      atmoPos[i * 3] = (Math.random() - 0.5) * 30;
+      atmoPos[i * 3 + 1] = Math.random() * 22 - 4;
+      atmoPos[i * 3 + 2] = (Math.random() - 0.5) * 30;
+    }
+
+    const atmoGeo = new THREE.BufferGeometry();
+    atmoGeo.setAttribute("position", new THREE.BufferAttribute(atmoPos, 3));
+
+    const atmoMat = new THREE.PointsMaterial({
+      color: 0xd4a574,
+      size: 0.04,
+      transparent: true,
+      opacity: 0.7,
+      depthWrite: false,
+      blending: THREE.AdditiveBlending
+    });
+
+    const atmo = new THREE.Points(atmoGeo, atmoMat);
+    scene.add(atmo);
+
+
+    /* ============================================================
+       12) GLOBE GROUP
+       ------------------------------------------------------------
+       This is a separate 3D group added to the scene.
+       It appears later around the "Reach" section.
+  
+       IMPORTANT:
+       - globeGroup is like a mini container inside the scene
+       - all globe parts are added into this group
+  
+       CHANGE HERE TO CONTROL:
+       - globe size
+       - globe position
+       - globe responsive layout
+       ============================================================ */
+    const GLOBE_R = 2.6;
+
+    // Group acts like a parent/root for all globe-related objects
+    const globeGroup = new THREE.Group();
+
+    // Default desktop position
+    globeGroup.position.set(13.0, 5.0, -8.0);
+    scene.add(globeGroup);
+
+    // Dedicated lights for globe so it does not look dull
+    const globeKey = new THREE.DirectionalLight(0xffe2b8, 2.4);
+    globeKey.position.set(16, 10, 8);
+    scene.add(globeKey);
+
+    const globeFill = new THREE.PointLight(0xd6c08d, 1.4, 40);
+    globeFill.position.set(10, 6, 6);
+    scene.add(globeFill);
+
+    const globeRim = new THREE.PointLight(0x8f7a4e, 0.8, 30);
+    globeRim.position.set(17, 4, -10);
+    scene.add(globeRim);
+
+
+    const globeTextureLoader = new THREE.TextureLoader();
+    const globeAniso = renderer.capabilities.getMaxAnisotropy();
+
+    function prepTexture(texture, isColor = false) {
+      texture.anisotropy = globeAniso;
+      texture.wrapS = THREE.ClampToEdgeWrapping;
+      texture.wrapT = THREE.ClampToEdgeWrapping;
+      if (isColor) {
+        texture.colorSpace = THREE.SRGBColorSpace;
+      }
+      return texture;
+    }
+
+    const globeDayMap = prepTexture(
+      globeTextureLoader.load("https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg")
+      , true);
+    const globeBumpMap = prepTexture(
+      globeTextureLoader.load("https://threejs.org/examples/textures/planets/earth_bump_2048.jpg")
+    );
+    const globeNormalMap = prepTexture(
+      globeTextureLoader.load("https://threejs.org/examples/textures/planets/earth_normal_2048.jpg")
+    );
+    const globeCloudMap = prepTexture(
+      globeTextureLoader.load("https://threejs.org/examples/textures/planets/earth_clouds_1024.png")
+      , true);
+
+    // Solid globe body to give the globe real volume/depth
+    const globeCoreMaterial = new THREE.MeshStandardMaterial({
+      map: globeDayMap,
+      bumpMap: globeBumpMap,
+      bumpScale: 0.05,
+      normalMap: globeNormalMap,
+      normalScale: new THREE.Vector2(0.6, 0.6),
+      color: 0xffffff,
+      roughness: 0.72,
+      metalness: 0.02,
+      emissive: 0x3a3220,
+      emissiveIntensity: 0.22,
+      transparent: true,
+      opacity: 0
+    });
+
+    const globeCore = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_R, 96, 96),
+      globeCoreMaterial
+    );
+    globeGroup.add(globeCore);
+
+    const globeClouds = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_R * 1.008, 96, 96),
+      new THREE.MeshStandardMaterial({
+        map: globeCloudMap,
+        transparent: true,
+        opacity: 0,
+        depthWrite: false,
+        roughness: 1,
+        metalness: 0,
+        emissive: 0x0c120f,
+        emissiveIntensity: 0.02
+      })
+    );
+    globeGroup.add(globeClouds);
+
+    /* ------------------------------------------------------------
+       RESPONSIVE GLOBE LAYOUT
+       ------------------------------------------------------------
+       This function repositions/rescales globe by screen size.
+       ------------------------------------------------------------ */
+    function updateGlobeLayout() {
+      if (innerWidth <= 700) {
+        globeGroup.position.set(9.0, 7.2, -8.3);
+        globeGroup.scale.setScalar(0.7);
+      } else if (innerWidth <= 1100) {
+        globeGroup.position.set(8.8, 6.1, -7.8);
+        globeGroup.scale.setScalar(0.9);
+      } else {
+        globeGroup.position.set(13.0, 5.0, -8.0);
+        globeGroup.scale.setScalar(1);
+      }
+    }
+
+    updateGlobeLayout();
+
+    /* ------------------------------------------------------------
+       GLOBE DOT DISTRIBUTION
+       ------------------------------------------------------------
+       Fibonacci sphere gives even point distribution.
+       ------------------------------------------------------------ */
+    function fibSphere(n, r) {
+      const a = new Float32Array(n * 3);
+      const phi = Math.PI * (Math.sqrt(5) - 1);
+
+      for (let i = 0; i < n; i++) {
+        const y = 1 - (i / (n - 1)) * 2;
+        const radius = Math.sqrt(1 - y * y);
+        const theta = phi * i;
+
+        a[i * 3] = Math.cos(theta) * radius * r;
+        a[i * 3 + 1] = y * r;
+        a[i * 3 + 2] = Math.sin(theta) * radius * r;
+      }
+
+      return a;
+    }
+
+    const fibPos = fibSphere(quality.globeDots, GLOBE_R);
+
+    const dotGeo = new THREE.BufferGeometry();
+    dotGeo.setAttribute("position", new THREE.BufferAttribute(fibPos, 3));
+
+    const dotMat = new THREE.PointsMaterial({
+      color: 0xdccf9c,
+      size: 0.011,
+      transparent: true,
+      opacity: 0,
+      depthWrite: false,
+      blending: THREE.NormalBlending,
+      sizeAttenuation: true
+    });
+
+    const globeDots = new THREE.Points(dotGeo, dotMat);
+    globeGroup.add(globeDots);
+
+    /* ------------------------------------------------------------
+       GLOBE WIREFRAME RINGS
+       ------------------------------------------------------------
+       Equator + meridians + latitude rings
+       ------------------------------------------------------------ */
+    function ringGeo(radius, segments, axis) {
+      const pts = [];
+
+      for (let i = 0; i <= segments; i++) {
+        const a = (i / segments) * Math.PI * 2;
+
+        if (axis === "y") {
+          pts.push(new THREE.Vector3(
+            Math.cos(a) * radius,
+            0,
+            Math.sin(a) * radius
+          ));
+        } else if (axis === "x") {
+          pts.push(new THREE.Vector3(
+            0,
+            Math.cos(a) * radius,
+            Math.sin(a) * radius
+          ));
+        } else {
+          pts.push(new THREE.Vector3(
+            Math.cos(a) * radius,
+            Math.sin(a) * radius,
+            0
+          ));
+        }
+      }
+
+      return new THREE.BufferGeometry().setFromPoints(pts);
+    }
+
+    const ringMat = new THREE.LineBasicMaterial({
+      color: 0x8b8365,
+      transparent: true,
+      opacity: 0
+    });
+
+    const equator = new THREE.Line(ringGeo(GLOBE_R, 128, "y"), ringMat);
+    const merid1 = new THREE.Line(ringGeo(GLOBE_R, 128, "x"), ringMat);
+    const merid2 = new THREE.Line(ringGeo(GLOBE_R, 128, "z"), ringMat);
+    const merid3 = merid1.clone(); merid3.rotation.y = Math.PI / 4;
+    const merid4 = merid1.clone(); merid4.rotation.y = -Math.PI / 4;
+
+    const latN = new THREE.Line(
+      ringGeo(GLOBE_R * Math.cos(0.6), 128, "y"),
+      ringMat
+    );
+    latN.position.y = GLOBE_R * Math.sin(0.6);
+
+    const latS = new THREE.Line(
+      ringGeo(GLOBE_R * Math.cos(0.6), 128, "y"),
+      ringMat
+    );
+    latS.position.y = -GLOBE_R * Math.sin(0.6);
+
+    [equator, merid1, merid2, merid3, merid4, latN, latS].forEach(l => globeGroup.add(l));
+
+    /* ------------------------------------------------------------
+       GLOBE ATMOSPHERE SHADER
+       ------------------------------------------------------------ */
+    const atmoMat2 = new THREE.ShaderMaterial({
+      uniforms: { uOpacity: { value: 0 } },
+      vertexShader: `
+varying vec3 vN; varying vec3 vV;
+void main(){
+  vec4 mv = modelViewMatrix*vec4(position,1.0);
+  vN = normalize(normalMatrix*normal);
+  vV = normalize(-mv.xyz);
+  gl_Position = projectionMatrix*mv;
+}`,
+      fragmentShader: `
+varying vec3 vN; varying vec3 vV;
+uniform float uOpacity;
+void main(){
+  float ndv = max(dot(vN, vV), 0.0);
+  float rim = pow(1.0 - ndv, 2.2);
+  float haze = pow(1.0 - ndv, 5.0);
+  vec3 warm = vec3(0.78, 0.65, 0.46);
+  vec3 cool = vec3(0.32, 0.38, 0.34);
+  vec3 col = mix(cool, warm, rim);
+  gl_FragColor = vec4(col, (rim * 0.85 + haze * 0.15) * uOpacity);
+}`,
+      transparent: true,
+      blending: THREE.AdditiveBlending,
+      side: THREE.BackSide,
+      depthWrite: false
+    });
+
+    const atmoSphere = new THREE.Mesh(
+      new THREE.SphereGeometry(GLOBE_R * 1.14, 48, 32),
+      atmoMat2
+    );
+    globeGroup.add(atmoSphere);
+
+    /* ------------------------------------------------------------
+       GLOBE MARKERS
+       ------------------------------------------------------------
+       Country/city dots placed using lat/lon.
+       ------------------------------------------------------------ */
+    const markerCoords = [
+      { lat: 54, lon: -2 },   // UK
+      { lat: 51, lon: 10 },   // Germany
+      { lat: 42, lon: 12 },   // Italy
+      { lat: 24, lon: 45 },   // Saudi
+      { lat: 24, lon: 54 },   // UAE
+      { lat: 30, lon: 70 },   // Pakistan
+      { lat: 24, lon: 90 },   // Bangladesh
+      { lat: 37, lon: 127 },  // S.Korea
+      { lat: 7, lon: 80 },    // Sri Lanka
+      { lat: 4, lon: 102 },   // Malaysia
+      { lat: 1, lon: 103 },   // Singapore
+    ];
+
+    const markerMat = new THREE.MeshBasicMaterial({
+      color: 0xfff1c8,
+      transparent: true,
+      opacity: 0
+    });
+
+    const markerGeo = new THREE.SphereGeometry(0.07, 10, 10);
+    const markerMeshes = [];
+
+    markerCoords.forEach(m => {
+      const phi = (90 - m.lat) * Math.PI / 180;
+      const theta = (m.lon) * Math.PI / 180;
+
+      const x = GLOBE_R * Math.sin(phi) * Math.cos(theta);
+      const y = GLOBE_R * Math.cos(phi);
+      const z = GLOBE_R * Math.sin(phi) * Math.sin(theta);
+
+      const mk = new THREE.Mesh(markerGeo, markerMat);
+      mk.position.set(x, y, z);
+
+      globeGroup.add(mk);
+      markerMeshes.push(mk);
+    });
+
+
+    /* ============================================================
+       13) CAMERA WAYPOINTS
+       ------------------------------------------------------------
+       THIS IS THE MOST IMPORTANT CAMERA CONTROL SECTION.
+  
+       Each stop contains:
+       - pos  = camera position
+       - look = where camera looks
+  
+       CHANGE HERE TO CONTROL:
+       - camera framing
+       - camera path
+       - section-to-section movement
+       - cinematic composition
+  
+       If you want to change "camera angle", this is the FIRST place.
+       ============================================================ */
+    const stops = [
+      { pos: new THREE.Vector3(4.5, 1.0, 9.5), look: new THREE.Vector3(0.0, 3.5, 0.0) },
+      { pos: new THREE.Vector3(-3.0, 4.0, 4.5), look: new THREE.Vector3(0.5, 4.0, 0.0) },
+      { pos: new THREE.Vector3(5.5, 6.5, 7.0), look: new THREE.Vector3(0.0, 5.5, -0.5) },
+      { pos: new THREE.Vector3(-4.5, 8.0, 4.5), look: new THREE.Vector3(0.0, 8.0, 0.0) },
+      { pos: new THREE.Vector3(-1.0, 10.0, 13.0), look: new THREE.Vector3(5.5, 9.0, -3.0) },
+      { pos: new THREE.Vector3(5.0, 16.5, 4.5), look: new THREE.Vector3(0.0, 11.0, 0.0) },
+    ];
+
+    // Easing function for smooth section-to-section transition
+    function easeInOut(t) {
+      return t < 0.5
+        ? 2 * t * t
+        : 1 - Math.pow(-2 * t + 2, 2) / 2;
+    }
+
+    // Reusable temp vectors to avoid creating new ones each frame
+    const _camPos = new THREE.Vector3();
+    const _camLook = new THREE.Vector3();
+
+    /* ------------------------------------------------------------
+       APPLY CAMERA BY SCROLL PROGRESS
+       ------------------------------------------------------------
+       progress = 0..1 over full page scroll
+  
+       CONTROL POINTS:
+       - parallax strength is here
+       - interpolation between stops is here
+       ------------------------------------------------------------ */
+    function applyCamera(progress) {
+      const segCount = stops.length - 1;
+      const f = Math.max(0, Math.min(1, progress)) * segCount;
+      const i = Math.min(segCount - 1, Math.floor(f));
+      const local = easeInOut(f - i);
+
+      // Interpolate position and look target between adjacent stops
+      _camPos.lerpVectors(stops[i].pos, stops[i + 1].pos, local);
+      _camLook.lerpVectors(stops[i].look, stops[i + 1].look, local);
+
+      // Mouse-based parallax
+      // increase 0.6 / -0.4 for stronger parallax
+      // reduce to 0 for no mouse influence
+      _camPos.x += (mx / innerWidth - 0.5) * 0.6;
+      _camPos.y += (my / innerHeight - 0.5) * -0.4;
+
+      camera.position.copy(_camPos);
+      camera.lookAt(_camLook);
+    }
+
+
+    /* ============================================================
+       14) SCROLL HANDLER
+       ------------------------------------------------------------
+       Converts document scroll into targetProgress (0 to 1).
+  
+       CHANGE HERE TO CONTROL:
+       - how scroll maps into progress
+       - progress bar behavior
+       - hint visibility
+       ============================================================ */
+    let targetProgress = 0;   // direct scroll target
+    let currentProgress = 0;  // smoothed progress used in animation loop
+
+    // Custom rail tween state to avoid browser stop-like snapping feel.
+    let railTween = null;
+
+    function clamp01(v) {
+      return Math.max(0, Math.min(1, v));
+    }
+
+    function easeInOutCubic(t) {
+      return t < 0.5
+        ? 4 * t * t * t
+        : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+
+    function easeInOutSine(t) {
+      return -(Math.cos(Math.PI * t) - 1) / 2;
+    }
+
+    function maxScrollY() {
+      return Math.max(1, document.body.scrollHeight - innerHeight);
+    }
+
+    function isMobileStackedLayout() {
+      return innerWidth <= 900;
+    }
+
+    function startRailTween(toProgress) {
+      const from = currentProgress;
+      const to = clamp01(toProgress);
+      const dist = Math.abs(to - from);
+
+      if (dist < 0.0005) {
+        railTween = null;
+        return;
+      }
+
+      const duration = reduceMotion
+        ? 0
+        : Math.max(1200, Math.min(2600, 1200 + dist * 1800));
+
+      railTween = {
+        from,
+        to,
+        start: performance.now(),
+        duration
+      };
+    }
+
+
+    function onScroll() {
+      const max = maxScrollY();
+
+      // Convert scrollY into 0..1 normalized progress
+      targetProgress = clamp01(scrollY / max);
+
+      // Progress bar UI
+      document.getElementById("progress").style.width = (targetProgress * 100) + "%";
+
+      // Hide hint once user starts scrolling enough
+      if (targetProgress > 0.02) {
+        document.getElementById("hint").classList.add("hidden");
+      } else {
+        document.getElementById("hint").classList.remove("hidden");
+      }
+    }
+
+    addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
+
+
+    /* ============================================================
+       15) SECTION / STOP CROSSFADE
+       ------------------------------------------------------------
+       Controls which content section is active based on scroll.
+  
+       stopEls = overlay sections
+       railEls = left rail links
+       railR   = right rail label
+  
+       CHANGE HERE TO CONTROL:
+       - active section behavior
+       - labels
+       - nav snapping
+       ============================================================ */
+    const stopEls = [...document.querySelectorAll(".stop")];
+    const railEls = [...document.querySelectorAll(".rail-l a")];
+    const railR = document.getElementById("railR");
+    let railLabelIdx = 0;
+    let railLabelTimer = null;
+    let mobileStopObserver = null;
+
+    const railLabels = [
+      "01 / 06 — Origin",
+      "02 / 06 — The Standard",
+      "03 / 06 — Heritage",
+      "04 / 06 — Lines",
+      "05 / 06 — Reach",
+      "06 / 06 — Grow with us"
+    ];
+
+    function blendStopWeights(progress) {
+      if (isMobileStackedLayout()) {
+        // Mobile/tablet mode uses section snap + reveal observer.
+        return;
+      }
+
+      const segCount = stopEls.length - 1;
+      const f = clamp01(progress) * segCount;
+      const anticipation = 0.14; // bring the next section in slightly before its stop
+      const holdRadius = 0.12; // keep the active section readable around its center
+      const fadeRadius = 0.58; // outer range where the previous/next section fades out
+      const shifted = f + anticipation;
+
+      stopEls.forEach((el, idx) => {
+        const d = Math.abs(shifted - idx);
+        const w = d <= holdRadius
+          ? 1
+          : Math.max(0, 1 - ((d - holdRadius) / (fadeRadius - holdRadius)));
+        const eased = w * w * w;
+        const y = (1 - eased) * 14;
+        el.style.opacity = eased.toFixed(4);
+        el.style.transform = `translateY(${y.toFixed(2)}px)`;
+        el.style.pointerEvents = eased > 0.72 ? "auto" : "none";
+      });
+
+      // Keep the rail label aligned with the section that is actually dominant.
+      const activeIdx = Math.max(0, Math.min(stopEls.length - 1, Math.round(shifted)));
+      railEls.forEach((el, idx) => {
+        el.classList.toggle("active", idx === activeIdx);
+      });
+
+      if (activeIdx !== railLabelIdx) {
+        railLabelIdx = activeIdx;
+        if (railLabelTimer) {
+          clearTimeout(railLabelTimer);
+          railLabelTimer = null;
+        }
+
+        railR.classList.add("swap");
+        railLabelTimer = setTimeout(() => {
+          railR.textContent = railLabels[activeIdx];
+          railR.classList.remove("swap");
+          railLabelTimer = null;
+        }, 120);
+      }
+    }
+
+    function syncStopRuntimeStyles() {
+      const mobile = isMobileStackedLayout();
+
+      stopEls.forEach((el) => {
+        if (mobile) {
+          el.style.transition = "";
+          el.style.willChange = "";
+          el.style.opacity = "";
+          el.style.transform = "";
+          el.style.pointerEvents = "auto";
+        } else {
+          // Desktop: JS drives section blend continuously.
+          el.style.transition = "none";
+          el.style.willChange = "opacity, transform";
+        }
+      });
+    }
+
+    function destroyMobileStopObserver() {
+      if (!mobileStopObserver) return;
+      mobileStopObserver.disconnect();
+      mobileStopObserver = null;
+    }
+
+    function setupMobileStopReveal() {
+      destroyMobileStopObserver();
+
+      if (!isMobileStackedLayout()) {
+        stopEls.forEach((el) => el.classList.remove("is-visible"));
+        return;
+      }
+
+      if (reduceMotion) {
+        stopEls.forEach((el) => el.classList.add("is-visible"));
+        return;
+      }
+
+      stopEls.forEach((el, idx) => {
+        el.classList.toggle("is-visible", idx === 0);
+      });
+
+      mobileStopObserver = new IntersectionObserver((entries) => {
+        let best = null;
+
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          if (!best || entry.intersectionRatio > best.intersectionRatio) {
+            best = entry;
+          }
+        });
+
+        if (!best || best.intersectionRatio < 0.45) return;
+
+        stopEls.forEach((el) => el.classList.remove("is-visible"));
+        best.target.classList.add("is-visible");
+      }, {
+        threshold: [0.25, 0.45, 0.6, 0.75]
+      });
+
+      stopEls.forEach((el) => mobileStopObserver.observe(el));
+    }
+
+    syncStopRuntimeStyles();
+    setupMobileStopReveal();
+
+    /* ------------------------------------------------------------
+       CLICKING LEFT RAIL LINKS
+       ------------------------------------------------------------
+       Clicking a rail item scrolls to that stop.
+  
+       CHANGE HERE IF:
+       - you want instant jump instead of smooth
+       - you want different snapping logic
+       ------------------------------------------------------------ */
+    railEls.forEach((el) => {
+      el.addEventListener("click", e => {
+        e.preventDefault();
+
+        const idx = parseInt(el.dataset.stop, 10);
+
+        if (isMobileStackedLayout()) {
+          const targetEl = document.getElementById(`stop-${idx}`);
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          }
+          return;
+        }
+
+        const segCount = stopEls.length - 1;
+        const targetProgressForStop = clamp01(idx / segCount);
+
+        startRailTween(targetProgressForStop);
+      });
+    });
+
+    // Make logo navigation match rail smoothness instead of default instant '#'.
+    const logoMark = document.querySelector("header.top .mark");
+    if (logoMark) {
+      logoMark.addEventListener("click", (e) => {
+        e.preventDefault();
+
+        if (isMobileStackedLayout()) {
+          const firstStop = document.getElementById("stop-0");
+          if (firstStop) {
+            firstStop.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+          }
+          return;
+        }
+
+        startRailTween(0);
+      });
+    }
+
+
+    /* ============================================================
+       16) MAIN ANIMATION LOOP
+       ------------------------------------------------------------
+       THIS IS THE HEART OF THE ENTIRE SCRIPT.
+  
+       Everything animated per frame happens here.
+  
+       CHANGE HERE TO CONTROL:
+       - smoothness of scroll transition
+       - pod opening speed
+       - pod rotation speed
+       - stalk sway speed
+       - particle drift speed
+       - globe rotation speed
+       - marker pulse speed
+       ============================================================ */
+    const start = performance.now();
+
+    function animate() {
+      // Global time in seconds
+      const t = (performance.now() - start) * 0.001;
+
+      if (railTween) {
+        const maxY = maxScrollY();
+
+        if (railTween.duration === 0) {
+          targetProgress = railTween.to;
+          window.scrollTo(0, targetProgress * maxY);
+          railTween = null;
+          onScroll();
+        } else {
+          const raw = clamp01((performance.now() - railTween.start) / railTween.duration);
+          const eased = easeInOutSine(raw);
+          targetProgress = railTween.from + (railTween.to - railTween.from) * eased;
+          window.scrollTo(0, targetProgress * maxY);
+          if (raw >= 1) {
+            railTween = null;
+          }
+        }
+      }
+
+      /* ----------------------------------------------------------
+         SCROLL SMOOTHING
+         ----------------------------------------------------------
+         currentProgress slowly catches targetProgress
+  
+         IMPORTANT SPEED CONTROL:
+         0.08 = main cinematic smoothing speed
+         bigger => faster catch-up
+         smaller => slower / smoother / floatier
+         ---------------------------------------------------------- */
+      if (railTween) {
+        // While tweening, follow the target smoothly instead of hard-locking
+        // so the movement feels slower and more cinematic.
+        currentProgress += (targetProgress - currentProgress) * (reduceMotion ? 0.25 : 0.06);
+      } else {
+        currentProgress += (targetProgress - currentProgress) * (reduceMotion ? 0.2 : 0.03);
+        if (Math.abs(targetProgress - currentProgress) < 0.0008) {
+          currentProgress = targetProgress;
+        }
+      }
+
+      // Update camera based on smooth scroll progress
+      applyCamera(currentProgress);
+
+      // Update active content section
+      blendStopWeights(currentProgress);
+
+      /* ----------------------------------------------------------
+         CAPSULE ANIMATION
+         ----------------------------------------------------------
+         - updates shader time
+         - opens pods near camera
+         - rotates pods slightly
+         ---------------------------------------------------------- */
+      capsules.forEach((cap, idx) => {
+        cap.userData.uniforms.uTime.value = t;
+
+        const camY = camera.position.y;
+        const dy = Math.abs(cap.position.y - camY - 1.0);
+
+        // Open more when camera is near pod vertically
+        const open = Math.max(0, 1.0 - dy * 0.4);
+
+        // 0.1 = pod opening interpolation speed
+        cap.userData.uniforms.uOpen.value += (open - cap.userData.uniforms.uOpen.value) * 0.1;
+
+        // Pod spin speed
+        cap.rotation.y += 0.003;
+      });
+
+      /* ----------------------------------------------------------
+         STALK SWAY
+         ----------------------------------------------------------
+         Controls subtle stalk movement
+  
+         CHANGE:
+         - 0.3 = sway speed
+         - 0.01 = sway amount
+         ---------------------------------------------------------- */
+      stalk.rotation.z = reduceMotion ? 0 : Math.sin(t * 0.3) * 0.01;
+
+      /* ----------------------------------------------------------
+         ATMOSPHERIC PARTICLE MOTION
+         ----------------------------------------------------------
+         CHANGE:
+         - t * 0.02 = particle rotation speed
+         - t * 0.2  = vertical float speed
+         - 0.2      = vertical float amount
+         ---------------------------------------------------------- */
+      atmo.rotation.y = reduceMotion ? 0 : t * 0.02;
+      atmo.position.y = reduceMotion ? 0 : Math.sin(t * 0.2) * 0.2;
+
+      /* ----------------------------------------------------------
+         GLOBE FADE / MOTION
+         ----------------------------------------------------------
+         Globe becomes visible around section 4.
+  
+         CHANGE HERE TO CONTROL:
+         - fade start point
+         - fade duration
+         - globe rotation speed
+         - marker pulse
+         ---------------------------------------------------------- */
+      const globeAlpha = Math.max(0, Math.min(1, (currentProgress - 0.60) / 0.16));
+
+      dotMat.opacity = globeAlpha * 0.18;
+      ringMat.opacity = globeAlpha * 50;
+      atmoMat2.uniforms.uOpacity.value = globeAlpha * 0.25;
+      globeClouds.material.opacity = globeAlpha * 2;
+      markerMat.opacity = globeAlpha * 0.95;
+      globeCore.material.opacity = globeAlpha * 1.0;
+
+      // Globe rotation speed
+      globeGroup.rotation.y = t * 0.10;
+
+      // Marker pulse speed and amount
+      const pulse = 1.0 + Math.sin(t * 2.4) * 0.25;
+      markerMeshes.forEach(m => m.scale.setScalar(pulse));
+
+      // Final render call
+      renderer.render(scene, camera);
+
+      requestAnimationFrame(animate);
+    }
+
+    // Start animation loop
+    animate();
+
+
+    /* ============================================================
+       17) RESIZE HANDLER
+       ------------------------------------------------------------
+       Keeps renderer/camera responsive on window resize.
+  
+       CHANGE HERE IF:
+       - you want additional responsive recalculations
+       ============================================================ */
+    addEventListener("resize", () => {
+      renderer.setSize(innerWidth, innerHeight);
+      renderer.setPixelRatio(Math.min(devicePixelRatio, quality.dpr));
+
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+
+      updateGlobeLayout();
+      syncStopRuntimeStyles();
+      setupMobileStopReveal();
+    });
+  </script>
+
+
+</body>
+
+</html>
